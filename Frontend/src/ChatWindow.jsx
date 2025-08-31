@@ -8,19 +8,26 @@ function ChatWindow() {
     const {prompt, setPrompt, reply, setReply, currThreadId, setPrevChats, setNewChat} = useContext(MyContext);
     const [loading, setLoading] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
+    const [lastSentMessage, setLastSentMessage] = useState("");
 
     const getReply = async () => {
+        if (!prompt.trim()) return;
+        
         setLoading(true);
         setNewChat(false);
+        
+        // Store the current prompt before clearing
+        const currentMessage = prompt.trim();
+        setLastSentMessage(currentMessage); // Store for useEffect
+        setPrompt(""); // Clear input immediately
 
-        console.log("message ", prompt, " threadId ", currThreadId);
         const options = {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                message: prompt,
+                message: currentMessage,
                 threadId: currThreadId
             })
         };
@@ -28,30 +35,36 @@ function ChatWindow() {
         try {
             const response = await fetch("http://localhost:8080/api/chat", options);
             const res = await response.json();
-            console.log(res);
-            setReply(res.reply);
+            
+            if (response.ok && res.reply) {
+                setReply(res.reply);
+            } else {
+                console.error("Error:", res.error || "Unknown error");
+                setReply("Sorry, I encountered an error. Please try again.");
+            }
         } catch(err) {
-            console.log(err);
+            console.error("Network error:", err);
+            setReply("Sorry, I'm having trouble connecting. Please try again.");
         }
+        
         setLoading(false);
     }
 
     //Append new chat to prevChats
     useEffect(() => {
-        if(prompt && reply) {
+        if(lastSentMessage && reply) {
             setPrevChats(prevChats => (
                 [...prevChats, {
                     role: "user",
-                    content: prompt
+                    content: lastSentMessage
                 },{
                     role: "assistant",
                     content: reply
                 }]
             ));
+            setLastSentMessage(""); // Clear after adding to chat
         }
-
-        setPrompt("");
-    }, [reply]);
+    }, [lastSentMessage, reply, setPrevChats]);
 
 
     const handleProfileClick = () => {
@@ -61,7 +74,7 @@ function ChatWindow() {
     return (
         <div className="chatWindow">
             <div className="navbar">
-                <span>SigmaGPT <i className="fa-solid fa-chevron-down"></i></span>
+                <span>Purpose.AI <i className="fa-solid fa-chevron-down"></i></span>
                 <div className="userIconDiv" onClick={handleProfileClick}>
                     <span className="userIcon"><i className="fa-solid fa-user"></i></span>
                 </div>
@@ -69,9 +82,9 @@ function ChatWindow() {
             {
                 isOpen && 
                 <div className="dropDown">
-                    <div className="dropDownItem"><i class="fa-solid fa-gear"></i> Settings</div>
-                    <div className="dropDownItem"><i class="fa-solid fa-cloud-arrow-up"></i> Upgrade plan</div>
-                    <div className="dropDownItem"><i class="fa-solid fa-arrow-right-from-bracket"></i> Log out</div>
+                    <div className="dropDownItem"><i className="fa-solid fa-gear"></i> Settings</div>
+                    <div className="dropDownItem"><i className="fa-solid fa-cloud-arrow-up"></i> Upgrade plan</div>
+                    <div className="dropDownItem"><i className="fa-solid fa-arrow-right-from-bracket"></i> Log out</div>
                 </div>
             }
             <Chat></Chat>
@@ -81,17 +94,17 @@ function ChatWindow() {
             
             <div className="chatInput">
                 <div className="inputBox">
-                    <input placeholder="Ask anything"
+                    <input 
+                        type="text"
+                        placeholder="Ask anything"
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter'? getReply() : ''}
-                    >
-                           
-                    </input>
-                    <div id="submit" onClick={getReply}><i className="fa-solid fa-paper-plane"></i></div>
+                        onKeyDown={(e) => e.key === 'Enter' && prompt.trim() ? getReply() : null}
+                    />
+                    <div id="submit" onClick={() => prompt.trim() ? getReply() : null}><i className="fa-solid fa-paper-plane"></i></div>
                 </div>
                 <p className="info">
-                    SigmaGPT can make mistakes. Check important info. See Cookie Preferences.
+                    Purpose.AI can make mistakes. Check important info.
                 </p>
             </div>
         </div>
