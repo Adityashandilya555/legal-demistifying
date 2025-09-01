@@ -1,2 +1,2 @@
-# SigmaGPT
-A MERN based ChatGPT replica implemented from scratch using OpenAI.
+# Aurora
+A MERN based legal demistifying browser and assistant
