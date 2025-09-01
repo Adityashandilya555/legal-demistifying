@@ -32,6 +32,43 @@ router.get("/thread", async(req, res) => {
     }
 });
 
+//Get active thread
+router.get("/thread/active", async(req, res) => {
+    try {
+        const activeThread = await Thread.findOne({isActive: true});
+        res.json(activeThread);
+    } catch(err) {
+        console.log(err);
+        res.status(500).json({error: "Failed to fetch active thread"});
+    }
+});
+
+//Set active thread
+router.put("/thread/:threadId/activate", async(req, res) => {
+    const {threadId} = req.params;
+    
+    try {
+        // First, deactivate all threads
+        await Thread.updateMany({}, {isActive: false});
+        
+        // Then activate the specified thread
+        const updatedThread = await Thread.findOneAndUpdate(
+            {threadId}, 
+            {isActive: true, updatedAt: new Date()}, 
+            {new: true}
+        );
+        
+        if(!updatedThread) {
+            return res.status(404).json({error: "Thread not found"});
+        }
+        
+        res.json({success: "Thread activated", thread: updatedThread});
+    } catch(err) {
+        console.log(err);
+        res.status(500).json({error: "Failed to activate thread"});
+    }
+});
+
 router.get("/thread/:threadId", async(req, res) => {
     const {threadId} = req.params;
 
@@ -68,7 +105,7 @@ router.delete("/thread/:threadId", async (req, res) => {
 });
 
 router.post("/chat", async(req, res) => {
-    const {threadId, message} = req.body;
+    const {threadId, message, isLegalMode = false} = req.body;
 
     if(!threadId || !message || message.trim().length === 0) {
         return res.status(400).json({error: "missing required fields"});
@@ -78,17 +115,25 @@ router.post("/chat", async(req, res) => {
         let thread = await Thread.findOne({threadId});
 
         if(!thread) {
-            //create a new thread in Db
+            // First, deactivate all existing threads
+            await Thread.updateMany({}, {isActive: false});
+            
+            //create a new thread in Db as active
+            const titlePrefix = isLegalMode ? "⚖️ Legal: " : "";
             thread = new Thread({
                 threadId,
-                title: message,
-                messages: [{role: "user", content: message}]
+                title: titlePrefix + message,
+                messages: [{role: "user", content: message}],
+                isActive: true
             });
         } else {
+            // Make sure this thread is active when adding new messages
+            await Thread.updateMany({}, {isActive: false});
+            thread.isActive = true;
             thread.messages.push({role: "user", content: message});
         }
 
-        const assistantReply = await getGeminiAPIResponse(message);
+        const assistantReply = await getGeminiAPIResponse(message, isLegalMode);
 
         thread.messages.push({role: "assistant", content: assistantReply});
         thread.updatedAt = new Date();

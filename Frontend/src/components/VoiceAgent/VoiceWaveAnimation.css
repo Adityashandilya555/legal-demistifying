@@ -1,0 +1,286 @@
+/* Voice Wave Animation Container */
+.voice-waves {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px;
+  height: 300px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Wave Rings */
+.wave-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(52, 152, 219, 0.4);
+  opacity: 0;
+}
+
+/* Default Wave Animation */
+.voice-waves.idle .wave-ring {
+  animation: gentleWave 3s infinite ease-in-out;
+}
+
+.voice-waves.idle .wave-1 { width: 120px; height: 120px; animation-delay: 0s; }
+.voice-waves.idle .wave-2 { width: 150px; height: 150px; animation-delay: 0.5s; }
+.voice-waves.idle .wave-3 { width: 180px; height: 180px; animation-delay: 1s; }
+.voice-waves.idle .wave-4 { width: 210px; height: 210px; animation-delay: 1.5s; }
+.voice-waves.idle .wave-5 { width: 240px; height: 240px; animation-delay: 2s; }
+
+/* Speaking Wave Animation */
+.voice-waves.speaking .wave-ring {
+  border-color: rgba(46, 204, 113, 0.6);
+  animation: speakingWave 0.8s infinite ease-in-out;
+}
+
+.voice-waves.speaking .wave-1 { width: 130px; height: 130px; animation-delay: 0s; }
+.voice-waves.speaking .wave-2 { width: 160px; height: 160px; animation-delay: 0.1s; }
+.voice-waves.speaking .wave-3 { width: 190px; height: 190px; animation-delay: 0.2s; }
+.voice-waves.speaking .wave-4 { width: 220px; height: 220px; animation-delay: 0.3s; }
+.voice-waves.speaking .wave-5 { width: 250px; height: 250px; animation-delay: 0.4s; }
+
+/* Listening Wave Animation */
+.voice-waves.listening .wave-ring {
+  border-color: rgba(230, 126, 34, 0.6);
+  animation: listeningWave 1.2s infinite ease-in-out;
+}
+
+.voice-waves.listening .wave-1 { width: 125px; height: 125px; animation-delay: 0s; }
+.voice-waves.listening .wave-2 { width: 155px; height: 155px; animation-delay: 0.2s; }
+.voice-waves.listening .wave-3 { width: 185px; height: 185px; animation-delay: 0.4s; }
+.voice-waves.listening .wave-4 { width: 215px; height: 215px; animation-delay: 0.6s; }
+.voice-waves.listening .wave-5 { width: 245px; height: 245px; animation-delay: 0.8s; }
+
+/* Intensity Variations */
+.voice-waves.intensity-high .wave-ring {
+  border-width: 2px;
+  animation-duration: 0.6s;
+}
+
+.voice-waves.intensity-low .wave-ring {
+  border-width: 0.5px;
+  animation-duration: 2s;
+  opacity: 0.5;
+}
+
+/* Speaking Particles */
+.speaking-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: radial-gradient(circle, #2ecc71, #27ae60);
+  border-radius: 50%;
+  animation: floatParticle 2s infinite ease-in-out;
+}
+
+.particle-1 { top: 20%; left: 30%; animation-delay: 0s; }
+.particle-2 { top: 30%; right: 25%; animation-delay: 0.3s; }
+.particle-3 { bottom: 25%; left: 20%; animation-delay: 0.6s; }
+.particle-4 { bottom: 35%; right: 30%; animation-delay: 0.9s; }
+.particle-5 { top: 40%; left: 15%; animation-delay: 1.2s; }
+.particle-6 { top: 25%; right: 15%; animation-delay: 1.5s; }
+.particle-7 { bottom: 20%; left: 35%; animation-delay: 1.8s; }
+.particle-8 { bottom: 40%; right: 20%; animation-delay: 2.1s; }
+
+/* Listening Orbs */
+.listening-orbs {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+}
+
+.orb {
+  position: absolute;
+  background: radial-gradient(circle, rgba(230, 126, 34, 0.8), rgba(241, 196, 15, 0.4));
+  border-radius: 50%;
+  animation: orbitOrb 3s infinite linear;
+}
+
+.orb-1 {
+  width: 8px;
+  height: 8px;
+  top: 20%;
+  left: 50%;
+  animation-delay: 0s;
+}
+
+.orb-2 {
+  width: 6px;
+  height: 6px;
+  top: 50%;
+  right: 20%;
+  animation-delay: 1s;
+}
+
+.orb-3 {
+  width: 10px;
+  height: 10px;
+  bottom: 30%;
+  left: 30%;
+  animation-delay: 2s;
+}
+
+/* Background Glow */
+.wave-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  opacity: 0.1;
+  animation: glowPulse 2s infinite ease-in-out;
+}
+
+.voice-waves.speaking .wave-glow {
+  background: radial-gradient(circle, rgba(46, 204, 113, 0.3), transparent);
+}
+
+.voice-waves.listening .wave-glow {
+  background: radial-gradient(circle, rgba(230, 126, 34, 0.3), transparent);
+}
+
+.voice-waves.idle .wave-glow {
+  background: radial-gradient(circle, rgba(52, 152, 219, 0.2), transparent);
+}
+
+/* Animation Keyframes */
+@keyframes gentleWave {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+@keyframes speakingWave {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  30% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  60% {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.3);
+  }
+}
+
+@keyframes listeningWave {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  40% {
+    opacity: 0.4;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+}
+
+@keyframes floatParticle {
+  0% {
+    opacity: 0;
+    transform: translateY(0px) scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-20px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0);
+  }
+}
+
+@keyframes orbitOrb {
+  0% {
+    transform: rotate(0deg) translateX(60px) rotate(0deg);
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: rotate(360deg) translateX(60px) rotate(-360deg);
+    opacity: 1;
+  }
+}
+
+@keyframes glowPulse {
+  0% {
+    opacity: 0.05;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    opacity: 0.15;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  100% {
+    opacity: 0.05;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .voice-waves {
+    width: 250px;
+    height: 250px;
+  }
+  
+  .voice-waves.speaking .wave-1 { width: 100px; height: 100px; }
+  .voice-waves.speaking .wave-2 { width: 125px; height: 125px; }
+  .voice-waves.speaking .wave-3 { width: 150px; height: 150px; }
+  .voice-waves.speaking .wave-4 { width: 175px; height: 175px; }
+  .voice-waves.speaking .wave-5 { width: 200px; height: 200px; }
+  
+  .wave-glow {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .particle {
+    width: 3px;
+    height: 3px;
+  }
+  
+  .orb-1, .orb-2, .orb-3 {
+    width: 6px;
+    height: 6px;
+  }
+}

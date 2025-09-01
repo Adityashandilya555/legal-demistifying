@@ -1,0 +1,268 @@
+/* Voice Wave Visualizer */
+.voice-wave-visualizer {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2rem 0;
+}
+
+.wave-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.wave-overlay {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+.status-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Status Indicator */
+.status-indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.indicator-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #95a5a6;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.status-indicator.listening .indicator-dot {
+  background: #3498db;
+  animation: listeningPulse 2s infinite;
+  box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+}
+
+.status-indicator.speaking .indicator-dot {
+  background: #2ecc71;
+  animation: speakingPulse 1s infinite;
+  box-shadow: 0 0 25px rgba(46, 204, 113, 0.6);
+}
+
+.status-indicator.processing .indicator-dot {
+  background: #3498db;
+  animation: processingPulse 1.5s infinite;
+  box-shadow: 0 0 20px rgba(52, 152, 219, 0.5);
+}
+
+.status-indicator.idle .indicator-dot {
+  background: #95a5a6;
+  animation: idlePulse 3s infinite;
+}
+
+/* Status Message */
+.status-message {
+  max-width: 600px;
+}
+
+.status-message h3 {
+  margin: 0;
+  color: #ecf0f1;
+  font-size: 1.4rem;
+  font-weight: 400;
+  line-height: 1.6;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Activity Bars */
+.activity-bars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 1rem;
+}
+
+.activity-bars .bar {
+  width: 3px;
+  height: 12px;
+  background: #3498db;
+  border-radius: 2px;
+  animation: audioBar 1.4s infinite ease-in-out;
+}
+
+.status-indicator.speaking ~ .status-message .activity-bars .bar {
+  background: #2ecc71;
+}
+
+.activity-bars .bar:nth-child(1) { animation-delay: -0.32s; }
+.activity-bars .bar:nth-child(2) { animation-delay: -0.16s; }
+.activity-bars .bar:nth-child(3) { animation-delay: 0s; }
+.activity-bars .bar:nth-child(4) { animation-delay: 0.16s; }
+.activity-bars .bar:nth-child(5) { animation-delay: 0.32s; }
+
+/* Animations */
+@keyframes listeningPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.3);
+    opacity: 0.7;
+  }
+}
+
+@keyframes speakingPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(1.2);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.4);
+    opacity: 0.8;
+  }
+  75% {
+    transform: scale(1.2);
+    opacity: 0.9;
+  }
+}
+
+@keyframes processingPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  33% {
+    transform: scale(1.15);
+    opacity: 0.8;
+  }
+  66% {
+    transform: scale(1.3);
+    opacity: 0.6;
+  }
+}
+
+@keyframes idlePulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+@keyframes audioBar {
+  0%, 40%, 100% {
+    transform: scaleY(0.4);
+    opacity: 0.5;
+  }
+  20% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .voice-wave-visualizer {
+    height: 300px;
+    margin: 1rem 0;
+    border-radius: 15px;
+  }
+  
+  .wave-overlay {
+    padding: 1.5rem;
+  }
+  
+  .status-message h3 {
+    font-size: 1.2rem;
+  }
+  
+  .activity-bars .bar {
+    width: 2px;
+    height: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .voice-wave-visualizer {
+    height: 250px;
+    border-radius: 12px;
+  }
+  
+  .status-message h3 {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  
+  .status-content {
+    gap: 1rem;
+  }
+}
+
+/* Additional Wave Effects for Enhanced Visual Appeal */
+.voice-wave-visualizer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at center, rgba(52, 152, 219, 0.05) 0%, transparent 70%);
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.voice-wave-visualizer:hover::before {
+  opacity: 1;
+}
+
+/* Subtle border glow effect */
+.voice-wave-visualizer {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+.status-indicator.speaking + .status-message {
+  animation: textGlow 2s infinite alternate;
+}
+
+@keyframes textGlow {
+  0% {
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  }
+  100% {
+    text-shadow: 
+      0 2px 4px rgba(0, 0, 0, 0.3),
+      0 0 10px rgba(46, 204, 113, 0.3);
+  }
+}

@@ -1,0 +1,330 @@
+/* Voice Agent Container */
+.voice-agent-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+  position: relative;
+  padding: 2rem;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.voice-agent-wrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+
+/* Avatar Container */
+.avatar-container {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+/* Avatar Rings */
+.avatar-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid rgba(74, 144, 226, 0.3);
+  animation: pulseRing 2s infinite ease-in-out;
+}
+
+.outer-ring {
+  width: 200px;
+  height: 200px;
+  animation-delay: 0s;
+}
+
+.middle-ring {
+  width: 160px;
+  height: 160px;
+  animation-delay: 0.5s;
+}
+
+.inner-ring {
+  width: 120px;
+  height: 120px;
+  animation-delay: 1s;
+}
+
+/* Speaking State Rings */
+.avatar-container.speaking .avatar-ring {
+  border-color: rgba(46, 204, 113, 0.6);
+  animation: speakingRing 1s infinite ease-in-out;
+}
+
+.avatar-container.speaking .outer-ring {
+  animation-delay: 0s;
+}
+
+.avatar-container.speaking .middle-ring {
+  animation-delay: 0.2s;
+}
+
+.avatar-container.speaking .inner-ring {
+  animation-delay: 0.4s;
+}
+
+/* Listening State Rings */
+.avatar-container.listening .avatar-ring {
+  border-color: rgba(230, 126, 34, 0.6);
+  animation: listeningRing 1.5s infinite ease-in-out;
+}
+
+/* Avatar Image Wrapper */
+.avatar-image-wrapper {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  z-index: 10;
+}
+
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* CSS Avatar Face */
+.avatar-face {
+  position: relative;
+  width: 80%;
+  height: 80%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatar-eyes {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.eye {
+  width: 8px;
+  height: 8px;
+  background: white;
+  border-radius: 50%;
+  animation: blink 3s infinite;
+}
+
+.avatar-mouth {
+  width: 20px;
+  height: 10px;
+  border: 2px solid white;
+  border-top: none;
+  border-radius: 0 0 20px 20px;
+  transition: all 0.3s ease;
+}
+
+/* Speaking mouth animation */
+.avatar-container.speaking .avatar-mouth {
+  animation: speak 0.5s infinite alternate;
+}
+
+/* Avatar Pulse Effect */
+.avatar-pulse {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  opacity: 0;
+  animation: pulse 2s infinite;
+}
+
+/* Status Text */
+.agent-status {
+  text-align: center;
+  max-width: 400px;
+}
+
+.status-message {
+  font-size: 1.2rem;
+  color: #ecf0f1;
+  margin-bottom: 0.5rem;
+  font-weight: 300;
+  transition: all 0.3s ease;
+}
+
+.current-response {
+  font-size: 0.9rem;
+  color: #bdc3c7;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* Voice Indicator */
+.voice-indicator {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.sound-bars {
+  display: flex;
+  gap: 3px;
+  align-items: end;
+  height: 30px;
+}
+
+.bar {
+  width: 4px;
+  background: linear-gradient(to top, #e74c3c, #f39c12);
+  border-radius: 2px;
+  animation: soundBar 1s infinite ease-in-out;
+}
+
+.bar-1 { animation-delay: 0s; }
+.bar-2 { animation-delay: 0.1s; }
+.bar-3 { animation-delay: 0.2s; }
+.bar-4 { animation-delay: 0.3s; }
+.bar-5 { animation-delay: 0.4s; }
+
+/* Animations */
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.8);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes speakingRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes listeningRing {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 0.3;
+  }
+  100% {
+    transform: scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes blink {
+  0%, 90%, 100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes speak {
+  0% {
+    height: 8px;
+    border-radius: 0 0 15px 15px;
+  }
+  100% {
+    height: 15px;
+    border-radius: 0 0 25px 25px;
+  }
+}
+
+@keyframes soundBar {
+  0%, 100% {
+    height: 10px;
+    opacity: 0.5;
+  }
+  50% {
+    height: 30px;
+    opacity: 1;
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .avatar-container {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .outer-ring {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .middle-ring {
+    width: 120px;
+    height: 120px;
+  }
+  
+  .inner-ring {
+    width: 90px;
+    height: 90px;
+  }
+  
+  .avatar-image-wrapper {
+    width: 75px;
+    height: 75px;
+  }
+  
+  .status-message {
+    font-size: 1rem;
+  }
+}
