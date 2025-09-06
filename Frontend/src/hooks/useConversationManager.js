@@ -92,10 +92,18 @@ const useConversationManager = () => {
     console.log('=== SENDING MESSAGE ===', message);
     setLoading(true);
 
+    // Ensure we have a threadId
+    let activeThreadId = currentConversation.threadId;
+    if (!activeThreadId) {
+      activeThreadId = uuidv1();
+      console.log('Generated new threadId:', activeThreadId);
+    }
+
     // Add user message immediately to UI
     const userMessage = { role: 'user', content: message.trim() };
     setCurrentConversation(prev => ({
       ...prev,
+      threadId: activeThreadId,
       messages: [...prev.messages, userMessage],
       isNew: false
     }));
@@ -106,7 +114,7 @@ const useConversationManager = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: message.trim(),
-          threadId: currentConversation.threadId,
+          threadId: activeThreadId,
           isLegalMode: true
         })
       });
@@ -127,11 +135,25 @@ const useConversationManager = () => {
         
         return result.reply;
       } else {
-        throw new Error('Failed to send message');
+        const errorText = await response.text();
+        console.error('API Error Response:', errorText);
+        throw new Error(`Failed to send message: ${response.status} ${response.statusText}`);
       }
     } catch (error) {
       console.error('Error sending message:', error);
-      return 'Sorry, I encountered an error. Please try again.';
+      
+      // Add assistant error message to conversation
+      const errorMessage = { 
+        role: 'assistant', 
+        content: `I'm sorry, I'm having trouble connecting to the AI service. Please try again later. (Error: ${error.message})` 
+      };
+      
+      setCurrentConversation(prev => ({
+        ...prev,
+        messages: [...prev.messages, errorMessage]
+      }));
+      
+      return `I'm sorry, I'm having trouble connecting to the AI service. Please try again later. (Error: ${error.message})`;
     } finally {
       setLoading(false);
     }

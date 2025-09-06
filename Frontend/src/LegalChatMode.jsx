@@ -28,6 +28,42 @@ function LegalChatMode() {
     const [displayedResponse, setDisplayedResponse] = useState(null);
     const [latestReply, setLatestReply] = useState(null);
     const [isStopped, setIsStopped] = useState(false);
+    
+    // Handle context from assistant mode
+    const [assistantContext, setAssistantContext] = useState(null);
+    
+    React.useEffect(() => {
+        // Check for context from assistant mode
+        const contextData = sessionStorage.getItem('legalChatContext');
+        if (contextData) {
+            try {
+                const parsedContext = JSON.parse(contextData);
+                setAssistantContext(parsedContext);
+                
+                // Create a new conversation with document context
+                if (parsedContext.documentType) {
+                    // Start a new conversation
+                    createNewConversation();
+                    
+                    // Pre-populate prompt with context information for the user to send
+                    const contextPrompt = `I've analyzed a ${parsedContext.documentType} document and completed a risk assessment. Here's my analysis summary:
+
+**Document Type:** ${parsedContext.documentType}
+**Summary:** ${parsedContext.documentSummary || 'Analysis completed'}
+${parsedContext.riskAssessment ? `**Risk Level:** ${parsedContext.riskAssessment.overallRiskLevel} with score ${parsedContext.riskAssessment.riskScore}/100` : ''}
+
+Can you help me understand this analysis better and answer follow-up questions?`;
+                    
+                    setPrompt(contextPrompt);
+                }
+                
+                // Clear the context after using it
+                sessionStorage.removeItem('legalChatContext');
+            } catch (error) {
+                console.error('Error parsing assistant context:', error);
+            }
+        }
+    }, []);
 
     // Handle message submission
     const handleSendMessage = async () => {

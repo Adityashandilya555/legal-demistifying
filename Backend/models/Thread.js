@@ -31,6 +31,28 @@ const ThreadSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    // Document analysis workflow fields
+    analysisData: {
+        type: mongoose.Schema.Types.Mixed, // JSON data for document analysis
+        default: null
+    },
+    questions: {
+        type: [mongoose.Schema.Types.Mixed], // Array of question objects
+        default: []
+    },
+    userAnswers: {
+        type: [mongoose.Schema.Types.Mixed], // Array of user answers
+        default: []
+    },
+    riskAssessment: {
+        type: mongoose.Schema.Types.Mixed, // Final risk assessment data
+        default: null
+    },
+    workflowStep: {
+        type: String,
+        enum: ["upload", "summary", "questions", "answers", "risk", "complete"],
+        default: "upload"
+    },
     createdAt: {
         type: Date,
         default: Date.now

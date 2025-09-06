@@ -17,6 +17,16 @@ const useVoiceAgent = () => {
       return;
     }
 
+    // Add global error handler for speech synthesis
+    const handleSpeechError = (event) => {
+      console.error('Global speech synthesis error:', event);
+      setIsSpeaking(false);
+      setCurrentMessage('');
+    };
+
+    // Listen for uncaught speech errors
+    window.addEventListener('unhandledrejection', handleSpeechError);
+
     // Force load voices (some browsers need this)
     const loadVoices = () => {
       const voices = window.speechSynthesis.getVoices();
@@ -32,6 +42,11 @@ const useVoiceAgent = () => {
     if (window.speechSynthesis.onvoiceschanged !== undefined) {
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
+
+    // Cleanup function
+    return () => {
+      window.removeEventListener('unhandledrejection', handleSpeechError);
+    };
   }, []);
 
   // Stop any ongoing speech
@@ -50,7 +65,7 @@ const useVoiceAgent = () => {
   const speak = useCallback((text, options = {}) => {
     if (!voiceEnabled || !text) return Promise.resolve();
 
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       try {
         // Stop any current speech
         stopSpeech();
@@ -107,14 +122,23 @@ const useVoiceAgent = () => {
           setCurrentMessage('');
           currentUtteranceRef.current = null;
           console.error('Speech synthesis error:', error);
-          reject(error);
+          // Don't reject on error - just resolve to prevent uncaught promise rejection
+          resolve();
         };
 
-        // Start speaking
-        window.speechSynthesis.speak(utterance);
+        // Start speaking with additional error handling
+        try {
+          window.speechSynthesis.speak(utterance);
+        } catch (speechError) {
+          console.error('Speech synthesis speak error:', speechError);
+          setIsSpeaking(false);
+          setCurrentMessage('');
+          resolve();
+        }
       } catch (error) {
         console.error('Error in speak function:', error);
-        reject(error);
+        // Always resolve to prevent uncaught promise rejection
+        resolve();
       }
     });
   }, [voiceEnabled, stopSpeech]);

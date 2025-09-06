@@ -1,14 +1,14 @@
 import React, { useCallback, useState } from 'react';
+import mammoth from 'mammoth';
 import './DocumentDropzone.css';
 
 const DocumentDropzone = ({ 
-  onFileUpload, 
-  onAnalysisStart,
-  onAnalysisComplete,
+  onFileUpload,
   isAnalyzing = false 
 }) => {
   const [dragActive, setDragActive] = useState(false);
-  const [uploadedFile, setUploadedFile] = useState(null);
+  const [showTextInput, setShowTextInput] = useState(false);
+  const [documentText, setDocumentText] = useState('');
 
   // Handle drag events
   const handleDragEnter = useCallback((e) => {
@@ -28,86 +28,50 @@ const DocumentDropzone = ({
     e.stopPropagation();
   }, []);
 
-  // Simulate document analysis with mock data
-  const simulateAnalysis = useCallback(async (file) => {
-    onAnalysisStart?.(file);
-    
-    // Simulate analysis delay
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    
-    // Mock analysis results
-    const mockAnalysis = {
-      fileName: file.name,
-      fileSize: `${(file.size / 1024).toFixed(1)} KB`,
-      uploadDate: new Date().toLocaleDateString(),
-      summary: `This ${file.name.includes('contract') ? 'contract' : 'legal document'} contains ${Math.floor(Math.random() * 50) + 10} clauses and ${Math.floor(Math.random() * 20) + 5} key terms. The document appears to be a ${file.name.includes('service') ? 'service agreement' : 'legal agreement'} with standard terms and conditions. There are ${Math.floor(Math.random() * 3) + 1} areas that require your attention.`,
-      keyTerms: [
-        { 
-          id: 1, 
-          term: "Force Majeure", 
-          definition: "Unforeseeable circumstances that prevent a party from fulfilling a contract, such as natural disasters, wars, or government actions.",
-          importance: "high"
-        },
-        { 
-          id: 2, 
-          term: "Indemnification", 
-          definition: "A contractual obligation of one party to compensate the loss incurred by another party due to the acts of the indemnitor.",
-          importance: "medium"
-        },
-        { 
-          id: 3, 
-          term: "Liability Cap", 
-          definition: "A limit on the amount of damages one party can claim from another party in case of breach of contract.",
-          importance: "high"
-        },
-        { 
-          id: 4, 
-          term: "Termination Clause", 
-          definition: "Conditions under which either party can end the contract before its natural expiration.",
-          importance: "medium"
-        },
-        { 
-          id: 5, 
-          term: "Governing Law", 
-          definition: "The jurisdiction whose laws will be used to interpret and enforce the contract.",
-          importance: "low"
+  // Enhanced file reading with proper parsing for different file types
+  const readFileAsText = (file) => {
+    return new Promise(async (resolve, reject) => {
+      const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+      
+      try {
+        if (fileExtension === '.txt') {
+          // Handle plain text files
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = (e) => reject(e);
+          reader.readAsText(file);
+        } else if (fileExtension === '.docx') {
+          // Handle DOCX files using mammoth
+          const arrayBuffer = await file.arrayBuffer();
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          resolve(result.value);
+        } else if (fileExtension === '.doc') {
+          // Handle DOC files (try as text, may not work perfectly)
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const text = e.target.result;
+            // Basic cleanup for DOC files read as text
+            const cleaned = text.replace(/[^\x20-\x7E\s]/g, ' ').replace(/\s+/g, ' ').trim();
+            resolve(cleaned);
+          };
+          reader.onerror = (e) => reject(e);
+          reader.readAsText(file);
+        } else if (fileExtension === '.pdf') {
+          // For PDF files, show a helpful message since PDF parsing requires more complex setup
+          resolve(`[PDF Document: ${file.name}]\n\nNote: This appears to be a PDF file. For best results with PDF analysis, please copy and paste the text content of your document directly, or convert the PDF to a text file first. \n\nIf this is a legal document, you can typically select all text (Ctrl+A/Cmd+A) from your PDF viewer and paste it into a new text document for analysis.`);
+        } else {
+          // Fallback for other file types
+          const reader = new FileReader();
+          reader.onload = (e) => resolve(e.target.result);
+          reader.onerror = (e) => reject(e);
+          reader.readAsText(file);
         }
-      ],
-      risks: [
-        {
-          id: 1,
-          level: "Critical",
-          category: "Financial",
-          title: "Unlimited Liability Exposure",
-          description: "The contract contains clauses that could expose you to unlimited financial liability.",
-          reasoning: "Section 4.2 states that liability is not capped, meaning you could be responsible for damages without any financial limit. This could result in significant financial exposure if issues arise during contract performance.",
-          recommendation: "Negotiate a liability cap or consider additional insurance coverage."
-        },
-        {
-          id: 2,
-          level: "High",
-          category: "Legal",
-          title: "Broad Indemnification Terms",
-          description: "You may be required to indemnify the other party for a wide range of potential claims.",
-          reasoning: "The indemnification clause in section 6.1 is broadly worded and could require you to defend and pay for claims that aren't directly related to your performance under the contract.",
-          recommendation: "Request to narrow the scope of indemnification to only direct breaches of your obligations."
-        },
-        {
-          id: 3,
-          level: "Medium",
-          category: "Operational",
-          title: "Restrictive Termination Terms",
-          description: "Limited options for early contract termination could lock you into unfavorable terms.",
-          reasoning: "The termination clause requires 90 days notice and payment of early termination fees, which could make it difficult to exit if circumstances change.",
-          recommendation: "Negotiate for more flexible termination terms or include specific circumstances that allow for immediate termination."
-        }
-      ],
-      riskLevel: "High",
-      confidence: 0.89
-    };
-    
-    onAnalysisComplete?.(mockAnalysis);
-  }, [onAnalysisStart, onAnalysisComplete]);
+      } catch (error) {
+        console.error('File parsing error:', error);
+        reject(error);
+      }
+    });
+  };
 
   // Handle file drop
   const handleDrop = useCallback(async (e) => {
@@ -119,32 +83,66 @@ const DocumentDropzone = ({
     if (files.length > 0) {
       const file = files[0];
       
-      // Check file type
       const allowedTypes = ['.pdf', '.doc', '.docx', '.txt'];
       const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
       
       if (!allowedTypes.includes(fileExtension)) {
-        alert('Please upload a legal document (PDF, DOC, DOCX, or TXT)');
+        alert('Please upload a legal document in one of these formats: PDF, DOC, DOCX, or TXT. I can help demystify rental agreements, loan contracts, terms of service, employment contracts, and more!');
         return;
       }
       
-      setUploadedFile(file);
-      onFileUpload?.(file);
-      
-      // Start analysis simulation
-      await simulateAnalysis(file);
+      // Read file content and pass to parent
+      try {
+        const documentText = await readFileAsText(file);
+        if (documentText && documentText.trim().length > 0) {
+          onFileUpload?.(file, documentText);
+        } else {
+          throw new Error('No readable text content found in the file');
+        }
+      } catch (error) {
+        console.error('Error reading file:', error);
+        alert(`Failed to read the file: ${error.message}. Please try converting the document to a plain text file or copying and pasting the content directly.`);
+      }
     }
-  }, [onFileUpload, simulateAnalysis]);
+  }, [onFileUpload]);
 
   // Handle file input change
   const handleFileSelect = useCallback(async (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      setUploadedFile(file);
-      onFileUpload?.(file);
-      await simulateAnalysis(file);
+      const allowedTypes = ['.pdf', '.doc', '.docx', '.txt'];
+      const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+      
+      if (!allowedTypes.includes(fileExtension)) {
+        alert('Please upload a legal document in one of these formats: PDF, DOC, DOCX, or TXT. I can help demystify rental agreements, loan contracts, terms of service, employment contracts, and more!');
+        return;
+      }
+      
+      try {
+        const documentText = await readFileAsText(file);
+        if (documentText && documentText.trim().length > 0) {
+          onFileUpload?.(file, documentText);
+        } else {
+          throw new Error('No readable text content found in the file');
+        }
+      } catch (error) {
+        console.error('Error reading file:', error);
+        alert(`Failed to read the file: ${error.message}. Please try converting the document to a plain text file or copying and pasting the content directly.`);
+      }
     }
-  }, [onFileUpload, simulateAnalysis]);
+  }, [onFileUpload]);
+
+  // Handle direct text submission
+  const handleTextSubmit = useCallback(() => {
+    if (documentText.trim().length > 50) {
+      const fakeFile = { name: 'Pasted Document.txt', type: 'text/plain' };
+      onFileUpload?.(fakeFile, documentText.trim());
+      setDocumentText('');
+      setShowTextInput(false);
+    } else {
+      alert('Please enter at least 50 characters of document text for analysis.');
+    }
+  }, [documentText, onFileUpload]);
 
   return (
     <div className="document-dropzone-container">
@@ -155,7 +153,6 @@ const DocumentDropzone = ({
         onDragOver={handleDragOver}
         onDrop={handleDrop}
       >
-        {/* Upload Icon */}
         <div className="upload-icon">
           {isAnalyzing ? (
             <div className="analyzing-spinner">
@@ -171,31 +168,26 @@ const DocumentDropzone = ({
           )}
         </div>
 
-        {/* Upload Content */}
         <div className="upload-content">
           {isAnalyzing ? (
             <>
-              <h3>Analyzing Document...</h3>
-              <p>Our AI is reviewing your legal document for key terms and potential risks.</p>
-              {uploadedFile && (
-                <div className="file-info">
-                  <span className="file-name">{uploadedFile.name}</span>
-                  <span className="file-size">({(uploadedFile.size / 1024).toFixed(1)} KB)</span>
-                </div>
-              )}
+              <h3>Analyzing Your Legal Document...</h3>
+              <p>AI is extracting key clauses and identifying potential risks in your document.</p>
             </>
           ) : (
             <>
-              <h3>Drop Your Legal Document Here</h3>
-              <p>Upload contracts, agreements, or any legal document for AI analysis</p>
+              <h3>Upload Your Legal Document</h3>
+              <p>Upload any legal document to get a comprehensive risk analysis personalized to your situation.</p>
               <div className="supported-formats">
-                <span>Supported: PDF, DOC, DOCX, TXT</span>
+                <span>📄 Supported: PDF, DOC, DOCX, TXT</span>
+              </div>
+              <div className="workflow-preview">
+                <small>🔍 Analyze Clauses → ❓ Answer Questions → 📊 Get Risk Score</small>
               </div>
             </>
           )}
         </div>
 
-        {/* Browse Button */}
         {!isAnalyzing && (
           <div className="browse-section">
             <input
@@ -206,29 +198,84 @@ const DocumentDropzone = ({
               style={{ display: 'none' }}
             />
             <label htmlFor="file-upload" className="browse-button">
-              Browse Files
+              📁 Browse Files
             </label>
+            <button 
+              className="browse-button text-button"
+              onClick={() => setShowTextInput(true)}
+            >
+              📝 Paste Text
+            </button>
           </div>
         )}
 
-        {/* Drag Overlay */}
         {dragActive && (
           <div className="drag-overlay">
             <div className="drag-content">
-              <div className="drag-icon">📄</div>
-              <p>Release to analyze document</p>
+              <div className="drag-icon">⚖️</div>
+              <p>Release to demystify your legal document</p>
             </div>
           </div>
         )}
       </div>
 
-      {/* Analysis Progress */}
       {isAnalyzing && (
         <div className="analysis-progress">
           <div className="progress-bar">
             <div className="progress-fill"></div>
           </div>
-          <p>Extracting key terms and identifying potential risks...</p>
+          <p>Breaking down complex legal language into clear, actionable insights...</p>
+        </div>
+      )}
+
+      {/* Text Input Modal */}
+      {showTextInput && !isAnalyzing && (
+        <div className="text-input-modal">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h3>📝 Paste Your Document Text</h3>
+              <button 
+                className="close-button"
+                onClick={() => {
+                  setShowTextInput(false);
+                  setDocumentText('');
+                }}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="modal-body">
+              <p>Copy and paste the text of your legal document below for analysis:</p>
+              <textarea
+                value={documentText}
+                onChange={(e) => setDocumentText(e.target.value)}
+                placeholder="Paste your legal document text here... (minimum 50 characters)"
+                rows={10}
+                className="text-input-area"
+              />
+              <div className="text-stats">
+                Characters: {documentText.length} {documentText.length < 50 && '(minimum 50 required)'}
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button 
+                className="browse-button secondary"
+                onClick={() => {
+                  setShowTextInput(false);
+                  setDocumentText('');
+                }}
+              >
+                Cancel
+              </button>
+              <button 
+                className="browse-button primary"
+                onClick={handleTextSubmit}
+                disabled={documentText.trim().length < 50}
+              >
+                Analyze Document
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
