@@ -1,4 +1,4 @@
-# Aurora
+# purpose
 
 A comprehensive MERN-based legal assistant application that demystifies complex legal documents and provides intelligent legal guidance through multiple interaction modes.
 
