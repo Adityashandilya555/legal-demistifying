@@ -1,6 +1,6 @@
 * {
-    color: #ececec;
-    font-family: Roboto, 'Open Sans', 'Helvetica Neue', sans-serif;
+    color: #e8eaed;
+    font-family: 'Segoe UI', 'Roboto', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
 }
 
 /* Remove default button outlines and borders */
@@ -26,9 +26,10 @@ body {
 }
 
 .app {
-    background-color: #212121;
+    background: linear-gradient(135deg, #0f1923 0%, #1a2332 100%);
     display: flex;
     position: relative;
+    min-height: 100vh;
 }
 
 /* Mode Toggle Container */
@@ -39,25 +40,25 @@ body {
     z-index: 1000;
     display: flex;
     gap: 0.5rem;
-    background: linear-gradient(135deg, 
-        rgba(33, 33, 33, 0.95), 
-        rgba(26, 26, 26, 0.92)
+    background: linear-gradient(135deg,
+        rgba(15, 25, 35, 0.95),
+        rgba(26, 35, 50, 0.92)
     );
     padding: 0.5rem;
     border-radius: 30px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(10px);
+    border: 1px solid rgba(232, 234, 237, 0.2);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(12px);
 }
 
 .mode-toggle {
     padding: 0.6rem 1.2rem;
     background: transparent;
-    color: #bdc3c7;
+    color: #c8cdd2;
     border: none !important;
     outline: none !important;
     border-radius: 20px;
-    font-weight: 500;
+    font-weight: 600;
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -73,20 +74,20 @@ body {
 }
 
 .mode-toggle:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #ecf0f1;
+    background: rgba(232, 234, 237, 0.1);
+    color: #e8eaed;
     transform: translateY(-1px);
 }
 
 .mode-toggle.active {
-    background: linear-gradient(45deg, #3498db, #2980b9);
+    background: linear-gradient(45deg, #b8860b, #daa520);
     color: white;
-    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+    box-shadow: 0 2px 8px rgba(184, 134, 11, 0.35);
 }
 
 .mode-toggle.active:hover {
-    background: linear-gradient(45deg, #2980b9, #21618c);
-    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.4);
+    background: linear-gradient(45deg, #a0770a, #c89408);
+    box-shadow: 0 4px 12px rgba(184, 134, 11, 0.5);
 }
 
 /* Legacy view toggle (remove if not needed) */
@@ -96,18 +97,18 @@ body {
     right: 20px;
     z-index: 1000;
     padding: 0.75rem 1.5rem;
-    background: linear-gradient(45deg, #3498db, #2980b9);
+    background: linear-gradient(45deg, #b8860b, #daa520);
     color: white;
     border: none;
     border-radius: 25px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    box-shadow: 0 4px 15px rgba(184, 134, 11, 0.35);
 }
 
 .view-toggle:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
-    background: linear-gradient(45deg, #2980b9, #21618c);
+    box-shadow: 0 6px 20px rgba(184, 134, 11, 0.5);
+    background: linear-gradient(45deg, #a0770a, #c89408);
 }

@@ -1,7 +1,7 @@
 import './App.css';
 import Sidebar from "./Sidebar.jsx";
 import ChatWindow from "./ChatWindow.jsx";
-import LegalChatMode from "./LegalChatMode.jsx";
+import LegalInterface from "./LegalInterface.jsx";
 import VoiceAgentDemo from "./components/VoiceAgentDemo.jsx";
 import {MyContext} from "./MyContext.jsx";
 import { useState, useEffect } from 'react';
@@ -27,7 +27,7 @@ function App() {
 
   // Only provide context for non-legal modes (for backward compatibility)
   const providerValues = {
-    viewMode, 
+    viewMode,
     setViewMode
   };
 
@@ -37,14 +37,14 @@ function App() {
         {viewMode === 'voice-agent' ? (
           <VoiceAgentDemo />
         ) : viewMode === 'legal-chat' ? (
-          <LegalChatMode />
+          <LegalInterface />
         ) : (
           <>
             <Sidebar></Sidebar>
             <ChatWindow></ChatWindow>
           </>
         )}
-        
+
       </MyContext.Provider>
     </div>
   )

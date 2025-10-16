@@ -33,7 +33,7 @@ function ChatWindow() {
         };
 
         try {
-            const response = await fetch("http://localhost:8080/api/chat", options);
+            const response = await fetch("http://localhost:3000/api/chat", options);
             const res = await response.json();
             
             if (response.ok && res.reply) {

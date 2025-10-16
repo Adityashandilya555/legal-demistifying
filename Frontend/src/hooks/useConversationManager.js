@@ -20,7 +20,7 @@ const useConversationManager = () => {
   const loadAllConversations = async () => {
     try {
       setLoading(true);
-      const response = await fetch('http://localhost:8080/api/thread');
+      const response = await fetch('http://localhost:3000/api/thread');
       if (response.ok) {
         const threads = await response.json();
         const legalThreads = threads.filter(thread => 
@@ -66,7 +66,7 @@ const useConversationManager = () => {
     });
 
     // Mark as active in backend (no waiting)
-    fetch(`http://localhost:8080/api/thread/${threadId}/activate`, {
+    fetch(`http://localhost:3000/api/thread/${threadId}/activate`, {
       method: 'PUT'
     }).catch(err => console.error('Error activating thread:', err));
 
@@ -109,7 +109,7 @@ const useConversationManager = () => {
     }));
 
     try {
-      const response = await fetch('http://localhost:8080/api/chat', {
+      const response = await fetch('http://localhost:3000/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -164,7 +164,7 @@ const useConversationManager = () => {
     console.log('=== DELETING CONVERSATION ===', threadId);
     
     try {
-      const response = await fetch(`http://localhost:8080/api/thread/${threadId}`, {
+      const response = await fetch(`http://localhost:3000/api/thread/${threadId}`, {
         method: 'DELETE'
       });
 

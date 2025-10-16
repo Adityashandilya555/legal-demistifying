@@ -43,7 +43,7 @@ const LegalAssistant = React.memo(() => {
       const newThreadId = `analysis-${Date.now()}`;
       setThreadId(newThreadId);
       
-      const response = await fetch('http://localhost:8080/api/analyze-document', {
+      const response = await fetch('http://localhost:3000/api/analyze-document', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -76,7 +76,7 @@ const LegalAssistant = React.memo(() => {
     setIsProcessing(true);
     
     try {
-      const response = await fetch('http://localhost:8080/api/generate-questions', {
+      const response = await fetch('http://localhost:3000/api/generate-questions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -106,7 +106,7 @@ const LegalAssistant = React.memo(() => {
     setIsProcessing(true);
     
     try {
-      const response = await fetch('http://localhost:8080/api/calculate-risk', {
+      const response = await fetch('http://localhost:3000/api/calculate-risk', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
